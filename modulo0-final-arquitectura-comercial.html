@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 0 · Arquitectura Comercial — La Diferencia que el Espacio Hace</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #C0392B; --red-light: #E05040; --red-pale: rgba(192,57,43,.12); --red-border: rgba(192,57,43,.22);
+  --dark: #080808; --dark2: #0F0F0F; --dark3: #161616; --dark4: #1E1E1E; --dark5: #242424;
+  --cream: #EAE3D8; --text: #AEA49A; --muted: #5A524A; --success: #3D9E68; --r: 8px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--dark); color:var(--text); min-height:100vh; overflow-x:hidden; }
+.layout { display:flex; min-height:100vh; }
+
+/* SIDEBAR */
+.sidebar { width:258px; flex-shrink:0; background:var(--dark2); border-right:1px solid #1a1a1a; display:flex; flex-direction:column; position:sticky; top:0; height:100vh; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#222 transparent; }
+.logo-wrap { padding:26px 20px 20px; border-bottom:1px solid #1a1a1a; }
+.logo-tag { font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--red-light); margin-bottom:6px; }
+.logo-title { font-family:'Cormorant Garamond',serif; font-size:21px; font-weight:700; color:var(--cream); line-height:1.2; }
+.logo-sub { font-size:10px; color:var(--muted); margin-top:4px; }
+.progress-wrap { padding:12px 20px; border-bottom:1px solid #1a1a1a; }
+.prog-row { display:flex; justify-content:space-between; font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
+.prog-bar { height:2px; background:#1e1e1e; border-radius:2px; }
+.prog-fill { height:100%; background:linear-gradient(90deg,var(--red),var(--red-light)); border-radius:2px; transition:width .5s ease; width:0%; }
+.nav-section { padding:10px 0; border-bottom:1px solid #141414; }
+.nav-label { padding:5px 20px 7px; font-size:9px; letter-spacing:2px; text-transform:uppercase; color:#333; font-weight:600; }
+.nav-item { display:flex; align-items:flex-start; gap:10px; padding:9px 20px; cursor:pointer; font-size:12px; color:#555; border-left:2px solid transparent; transition:all .2s; line-height:1.4; }
+.nav-item:hover { background:#141414; color:var(--cream); }
+.nav-item.active { border-left-color:var(--red); color:var(--red-light); background:rgba(192,57,43,.05); }
+.nav-item.done { color:var(--success); }
+.nav-dot { width:18px; height:18px; border:1.5px solid #2a2a2a; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:9px; flex-shrink:0; margin-top:1px; transition:all .3s; }
+.nav-item.active .nav-dot { border-color:var(--red); color:var(--red); background:rgba(192,57,43,.1); }
+.nav-item.done .nav-dot { border-color:var(--success); background:var(--success); color:#fff; }
+.sb-social { padding:16px 20px; margin-top:auto; border-top:1px solid #1a1a1a; }
+.sb-social-lbl { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:#333; margin-bottom:10px; }
+.sb-ig { display:flex; align-items:center; gap:10px; padding:10px 12px; background:rgba(192,57,43,.07); border:1px solid var(--red-border); border-radius:var(--r); text-decoration:none; transition:all .2s; }
+.sb-ig:hover { background:rgba(192,57,43,.15); }
+.sb-ig-icon { font-size:20px; }
+.sb-ig-text { font-size:12px; color:var(--cream); font-weight:600; }
+.sb-ig-sub { font-size:10px; color:var(--muted); }
+
+/* MAIN */
+.main { flex:1; display:flex; flex-direction:column; min-width:0; }
+.topbar { position:sticky; top:0; background:rgba(8,8,8,.96); backdrop-filter:blur(14px); border-bottom:1px solid #181818; padding:13px 52px; display:flex; justify-content:space-between; align-items:center; z-index:40; }
+.tb-meta { font-size:10px; color:var(--muted); letter-spacing:1.5px; text-transform:uppercase; }
+.tb-title { font-size:14px; color:var(--cream); font-weight:500; margin-top:2px; }
+.btn-next { background:var(--red); color:#fff; border:none; padding:9px 24px; border-radius:var(--r); font-family:'DM Sans',sans-serif; font-size:12.5px; font-weight:600; cursor:pointer; letter-spacing:.3px; transition:all .2s; }
+.btn-next:hover { background:var(--red-light); transform:translateY(-1px); }
+.btn-next:disabled { background:#2a2a2a; color:#444; cursor:not-allowed; transform:none; }
+
+/* CONTENT */
+.cw { padding:50px 58px 88px; max-width:860px; }
+.page { display:none; animation:rise .38s ease; }
+.page.active { display:block; }
+@keyframes rise { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+.eyebrow { font-size:9px; letter-spacing:3.5px; text-transform:uppercase; color:var(--red); margin-bottom:14px; display:flex; align-items:center; gap:10px; }
+.eyebrow::after { content:''; height:1px; width:50px; background:linear-gradient(90deg,var(--red),transparent); }
+.lesson-title { font-family:'Cormorant Garamond',serif; font-size:50px; font-weight:700; color:var(--cream); line-height:1.06; margin-bottom:28px; }
+.lesson-title em { font-style:italic; color:var(--red-light); }
+.lead { font-size:16px; color:#999; line-height:1.8; margin-bottom:34px; padding-left:18px; border-left:2.5px solid var(--red); }
+.body-text p { font-size:15px; line-height:1.88; color:var(--text); margin-bottom:20px; }
+strong { color:var(--cream); font-weight:600; }
+em { color:#D46050; font-style:italic; }
+.cite { display:inline-block; font-size:10px; background:rgba(192,57,43,.14); color:var(--red-light); border-radius:4px; padding:1px 8px; margin-left:3px; font-style:italic; cursor:help; transition:background .2s; vertical-align:middle; }
+.cite:hover { background:rgba(192,57,43,.26); }
+.callout { background:linear-gradient(135deg,rgba(192,57,43,.07),rgba(192,57,43,.02)); border:1px solid var(--red-border); border-radius:var(--r); padding:24px 28px; margin:26px 0; }
+.callout-label { font-size:9px; letter-spacing:2.5px; text-transform:uppercase; color:var(--red); margin-bottom:9px; font-weight:600; }
+.callout p { font-size:14px; color:#aaa; line-height:1.7; margin:0; }
+.callout.green { background:rgba(61,158,104,.05); border-color:rgba(61,158,104,.2); }
+.callout.green .callout-label { color:var(--success); }
+.callout.green p { color:#8acea8; }
+.bq { margin:28px 0; padding:22px 28px; border-left:3px solid var(--red); background:var(--dark3); border-radius:0 var(--r) var(--r) 0; }
+.bq-text { font-family:'Cormorant Garamond',serif; font-size:20px; color:var(--cream); line-height:1.5; font-style:italic; margin-bottom:9px; }
+.bq-author { font-size:11px; color:var(--red-light); letter-spacing:1px; text-transform:uppercase; }
+.ref-box { background:var(--dark3); border:1px solid #202020; border-radius:var(--r); padding:20px 24px; margin-top:34px; }
+.ref-box-title { font-size:9px; letter-spacing:2.5px; text-transform:uppercase; color:var(--red); margin-bottom:12px; font-weight:600; }
+.ref-item { font-size:11.5px; color:#555; line-height:1.6; margin-bottom:7px; padding-bottom:7px; border-bottom:1px solid #1a1a1a; }
+.ref-item:last-child { border-bottom:none; margin-bottom:0; padding-bottom:0; }
+.ref-item strong { color:var(--muted); }
+.ref-item a { color:var(--red-light); text-decoration:none; font-size:10.5px; }
+.ref-item a:hover { text-decoration:underline; }
+
+/* VIDEO */
+.video-block { margin:30px 0; }
+.video-label { font-size:9px; letter-spacing:2.5px; text-transform:uppercase; color:var(--red); margin-bottom:10px; font-weight:600; display:flex; align-items:center; gap:8px; }
+.video-label::before { content:'▶'; font-size:11px; }
+.video-wrap { border-radius:var(--r); overflow:hidden; border:1px solid #222; background:#000; position:relative; padding-bottom:56.25%; height:0; }
+.video-wrap iframe { position:absolute; top:0; left:0; width:100%; height:100%; border:none; }
+.video-caption { font-size:11.5px; color:var(--muted); margin-top:9px; font-style:italic; line-height:1.5; }
+
+/* STATS */
+.stats-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:28px 0; }
+.stat-card { background:var(--dark3); border:1px solid #1e1e1e; border-radius:var(--r); padding:22px 18px; text-align:center; transition:border-color .2s; }
+.stat-card:hover { border-color:var(--red-border); }
+.stat-num { font-family:'Cormorant Garamond',serif; font-size:46px; font-weight:700; color:var(--red-light); line-height:1; margin-bottom:6px; }
+.stat-unit { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:6px; }
+.stat-desc { font-size:12px; color:#666; line-height:1.5; }
+.stat-source { font-size:10px; color:#333; margin-top:8px; font-style:italic; }
+
+/* CHART */
+.chart-wrap { background:var(--dark3); border:1px solid #1e1e1e; border-radius:var(--r); padding:26px; margin:28px 0; }
+.chart-title { font-family:'Cormorant Garamond',serif; font-size:20px; color:var(--cream); font-weight:600; margin-bottom:4px; }
+.chart-sub { font-size:11.5px; color:var(--muted); margin-bottom:22px; line-height:1.5; }
+.bar-row { display:flex; align-items:center; gap:14px; margin-bottom:10px; }
+.bar-label { font-size:12px; color:var(--text); width:160px; flex-shrink:0; line-height:1.3; text-align:right; }
+.bar-track { flex:1; height:26px; background:#111; border-radius:4px; overflow:hidden; position:relative; }
+.bar-fill { height:100%; border-radius:4px; transition:width 1.2s cubic-bezier(.22,.68,0,1.2); width:0%; display:flex; align-items:center; justify-content:flex-end; padding-right:10px; }
+.bar-fill.red { background:linear-gradient(90deg,rgba(192,57,43,.5),var(--red)); }
+.bar-fill.orange { background:linear-gradient(90deg,rgba(192,100,43,.4),#D06030); }
+.bar-fill.amber { background:linear-gradient(90deg,rgba(192,140,43,.4),#C09030); }
+.bar-fill.green { background:linear-gradient(90deg,rgba(43,130,100,.4),var(--success)); }
+.bar-pct { font-size:11px; font-weight:600; color:#fff; white-space:nowrap; }
+.bar-note { font-size:10.5px; color:var(--muted); margin-bottom:10px; padding-left:174px; }
+.chart-source { font-size:10px; color:#333; margin-top:16px; font-style:italic; border-top:1px solid #1a1a1a; padding-top:10px; }
+
+/* FLOOR PLAN */
+.floorplan-section { margin:30px 0; }
+.fp-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:10px; }
+.fp-title { font-family:'Cormorant Garamond',serif; font-size:22px; color:var(--cream); font-weight:600; }
+.fp-toggle { display:flex; gap:6px; flex-wrap:wrap; }
+.fp-btn { background:var(--dark3); border:1px solid #222; border-radius:var(--r); padding:7px 18px; font-family:'DM Sans',sans-serif; font-size:11px; color:#666; cursor:pointer; transition:all .2s; }
+.fp-btn:hover { border-color:var(--red-border); color:var(--cream); }
+.fp-btn.active { background:var(--red); border-color:var(--red); color:#fff; }
+.fp-wrap { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.fp-card { background:var(--dark3); border:1.5px solid #1e1e1e; border-radius:var(--r); overflow:hidden; }
+.fp-card.bad { border-color:rgba(192,57,43,.3); }
+.fp-card.good { border-color:rgba(61,158,104,.3); }
+.fp-tag { padding:8px 16px; font-size:9px; letter-spacing:2.5px; text-transform:uppercase; font-weight:600; display:flex; align-items:center; gap:7px; }
+.fp-card.bad .fp-tag { background:rgba(192,57,43,.1); color:var(--red-light); border-bottom:1px solid rgba(192,57,43,.15); }
+.fp-card.good .fp-tag { background:rgba(61,158,104,.08); color:var(--success); border-bottom:1px solid rgba(61,158,104,.15); }
+.fp-canvas-wrap { padding:16px; }
+.fp-points { padding:0 16px 16px; }
+.fp-point { display:flex; align-items:flex-start; gap:8px; margin-bottom:7px; font-size:12px; line-height:1.4; }
+.fp-card.bad .fp-point { color:#C08080; }
+.fp-card.good .fp-point { color:#80C090; }
+
+/* REAL IMAGES GALLERY — COHERENCE VS INCOHERENCE */
+.gallery-section { margin:32px 0; }
+.gallery-header { margin-bottom:16px; }
+.gallery-header h3 { font-family:'Cormorant Garamond',serif; font-size:26px; color:var(--cream); font-weight:700; margin-bottom:6px; }
+.gallery-header p { font-size:13px; color:var(--muted); line-height:1.6; }
+.gallery-tabs { display:flex; gap:6px; margin-bottom:16px; }
+.gtab { background:var(--dark3); border:1px solid #222; border-radius:20px; padding:7px 20px; font-size:11.5px; color:#666; cursor:pointer; transition:all .2s; }
+.gtab.active.bad { background:rgba(192,57,43,.15); border-color:var(--red); color:var(--red-light); }
+.gtab.active.good { background:rgba(61,158,104,.1); border-color:var(--success); color:var(--success); }
+.gallery-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+.gallery-panel { display:none; }
+.gallery-panel.active { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+.gimg-card { position:relative; overflow:hidden; border-radius:var(--r); border:1px solid #1e1e1e; cursor:pointer; transition:all .2s; }
+.gimg-card:hover { transform:scale(1.02); border-color:#333; }
+.gimg-card img { width:100%; height:160px; object-fit:cover; display:block; background:var(--dark3); }
+.gimg-badge { position:absolute; top:8px; left:8px; font-size:9px; letter-spacing:1.5px; text-transform:uppercase; padding:4px 10px; border-radius:20px; font-weight:600; backdrop-filter:blur(6px); }
+.gimg-badge.bad { background:rgba(192,57,43,.85); color:#fff; }
+.gimg-badge.good { background:rgba(61,158,104,.85); color:#fff; }
+.gimg-label { padding:10px 12px; font-size:11.5px; color:var(--muted); line-height:1.4; background:var(--dark3); }
+.gimg-label strong { color:var(--cream); display:block; margin-bottom:2px; font-size:12px; }
+
+/* COMPARISON TABLE */
+.comp-table { width:100%; border-collapse:collapse; margin:24px 0; }
+.comp-table th { background:var(--dark4); color:var(--cream); padding:12px 16px; text-align:left; font-size:12px; font-weight:600; letter-spacing:.5px; }
+.comp-table th.bad-head { color:var(--red-light); }
+.comp-table th.good-head { color:var(--success); }
+.comp-table td { padding:11px 16px; border-bottom:1px solid #1a1a1a; font-size:13px; line-height:1.5; color:var(--text); }
+.comp-table td.bad { color:#C08080; }
+.comp-table td.good { color:#80C098; }
+.comp-table tr:last-child td { border-bottom:none; }
+.comp-table tr:hover td { background:rgba(255,255,255,.015); }
+
+/* DONUT */
+.donut-section { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:28px 0; }
+.donut-card { background:var(--dark3); border:1px solid #1e1e1e; border-radius:var(--r); padding:22px; }
+.donut-card-title { font-size:13px; font-weight:600; color:var(--cream); margin-bottom:16px; text-align:center; }
+.donut-wrap { display:flex; align-items:center; gap:18px; }
+.dl-item { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:11.5px; color:var(--text); }
+.dl-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+
+/* INTERACTION */
+.interaction { background:linear-gradient(135deg,rgba(192,57,43,.06),rgba(192,57,43,.02)); border:1px solid var(--red-border); border-radius:var(--r); padding:28px 32px; margin:30px 0; }
+.int-label { font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--red); margin-bottom:14px; font-weight:600; }
+.int-question { font-family:'Cormorant Garamond',serif; font-size:22px; color:var(--cream); margin-bottom:18px; line-height:1.3; font-weight:600; }
+.int-options { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.int-opt { background:var(--dark3); border:1.5px solid #222; border-radius:var(--r); padding:14px 16px; cursor:pointer; font-size:13px; color:#777; transition:all .2s; line-height:1.4; }
+.int-opt:hover { border-color:var(--red-border); color:var(--cream); }
+.int-opt.sel { border-color:var(--red); color:var(--red-light); background:rgba(192,57,43,.07); pointer-events:none; }
+.int-opt.dis { pointer-events:none; opacity:.35; }
+.int-reveal { display:none; margin-top:18px; padding:16px 18px; background:var(--dark4); border-radius:var(--r); border-left:2px solid var(--red); font-size:13.5px; color:#aaa; line-height:1.7; }
+.int-reveal.show { display:block; animation:rise .3s ease; }
+
+/* QUIZ */
+.quiz-block { background:var(--dark3); border:1px solid #1e1e1e; border-radius:var(--r); padding:26px; margin-bottom:18px; }
+.quiz-q { font-family:'Cormorant Garamond',serif; font-size:22px; color:var(--cream); line-height:1.4; margin-bottom:20px; }
+.opts { display:flex; flex-direction:column; gap:9px; }
+.opt { background:var(--dark4); border:1.5px solid #222; border-radius:var(--r); padding:13px 17px; cursor:pointer; font-size:13.5px; color:#888; display:flex; align-items:flex-start; gap:12px; transition:all .2s; line-height:1.5; }
+.opt:hover { border-color:rgba(192,57,43,.35); color:var(--cream); }
+.opt.correct { border-color:var(--success); color:var(--success); background:rgba(61,158,104,.05); pointer-events:none; }
+.opt.wrong { border-color:var(--red); color:var(--red-light); background:rgba(192,57,43,.05); pointer-events:none; }
+.opt.disabled { pointer-events:none; opacity:.4; }
+.opt-badge { width:23px; height:23px; border:1.5px solid #333; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:600; flex-shrink:0; margin-top:1px; }
+.feedback { margin-top:14px; padding:13px 16px; border-radius:var(--r); font-size:13.5px; line-height:1.6; display:none; }
+.feedback.show { display:block; }
+.feedback.ok { background:rgba(61,158,104,.08); border:1px solid rgba(61,158,104,.25); color:#3D9E68; }
+.feedback.fail { background:rgba(192,57,43,.07); border:1px solid rgba(192,57,43,.22); color:var(--red-light); }
+
+/* PONDERADA RESULT */
+.result-block { display:none; margin-top:32px; border-radius:var(--r); overflow:hidden; animation:rise .5s ease; }
+.result-block.show { display:block; }
+.result-hero { padding:32px 36px; }
+.result-hero.emergency { background:linear-gradient(135deg,rgba(192,57,43,.18),rgba(100,20,10,.3)); border:1px solid rgba(192,57,43,.4); border-radius:var(--r) var(--r) 0 0; }
+.result-hero.course { background:linear-gradient(135deg,rgba(192,120,30,.15),rgba(100,60,10,.2)); border:1px solid rgba(192,120,30,.35); border-radius:var(--r) var(--r) 0 0; }
+.result-hero.small { background:linear-gradient(135deg,rgba(61,158,104,.12),rgba(20,80,50,.2)); border:1px solid rgba(61,158,104,.3); border-radius:var(--r) var(--r) 0 0; }
+.result-icon { font-size:48px; margin-bottom:14px; }
+.result-tag { font-size:9px; letter-spacing:3px; text-transform:uppercase; font-weight:600; margin-bottom:8px; }
+.result-hero.emergency .result-tag { color:var(--red-light); }
+.result-hero.course .result-tag { color:#C07830; }
+.result-hero.small .result-tag { color:var(--success); }
+.result-title { font-family:'Cormorant Garamond',serif; font-size:30px; font-weight:700; color:var(--cream); line-height:1.2; margin-bottom:12px; }
+.result-desc { font-size:14px; color:#aaa; line-height:1.8; }
+.result-cta-area { background:var(--dark3); border:1px solid #202020; border-radius:0 0 var(--r) var(--r); border-top:none; padding:24px 36px; }
+.result-cta-label { font-size:9px; letter-spacing:2.5px; text-transform:uppercase; color:var(--muted); margin-bottom:14px; font-weight:600; }
+.result-actions { display:flex; gap:12px; flex-wrap:wrap; }
+.btn-primary-cta { background:var(--red); color:#fff; border:none; padding:12px 28px; border-radius:var(--r); font-family:'DM Sans',sans-serif; font-size:13px; font-weight:600; cursor:pointer; transition:all .2s; text-decoration:none; display:inline-block; }
+.btn-primary-cta:hover { background:var(--red-light); transform:translateY(-1px); }
+.btn-secondary-cta { background:transparent; color:var(--cream); border:1px solid #333; padding:12px 24px; border-radius:var(--r); font-family:'DM Sans',sans-serif; font-size:13px; cursor:pointer; transition:all .2s; text-decoration:none; display:inline-block; }
+.btn-secondary-cta:hover { border-color:var(--red-border); color:var(--red-light); }
+
+/* COMPLETION SCREEN — DUAL CTA */
+.completion { display:none; }
+.completion.active { display:block; animation:rise .6s ease; }
+.comp-hero { padding:70px 58px 50px; max-width:860px; text-align:center; }
+.comp-icon { font-size:60px; margin-bottom:20px; }
+.comp-title { font-family:'Cormorant Garamond',serif; font-size:52px; color:var(--cream); font-weight:700; margin-bottom:14px; }
+.comp-sub { font-size:15px; color:#777; max-width:540px; margin:0 auto 48px; line-height:1.8; }
+
+.cta-split { display:grid; grid-template-columns:1fr 1fr; gap:20px; max-width:860px; padding:0 58px 80px; }
+.cta-card { border-radius:var(--r); overflow:hidden; }
+.cta-card.primary { border:1px solid var(--red-border); background:linear-gradient(160deg,rgba(192,57,43,.1),rgba(100,20,10,.15)); }
+.cta-card.secondary { border:1px solid #222; background:var(--dark3); }
+.cta-inner { padding:32px 28px; }
+.cta-icon { font-size:36px; margin-bottom:14px; }
+.cta-tag { font-size:9px; letter-spacing:2.5px; text-transform:uppercase; color:var(--red); margin-bottom:8px; font-weight:600; }
+.cta-card.secondary .cta-tag { color:var(--muted); }
+.cta-title { font-family:'Cormorant Garamond',serif; font-size:24px; color:var(--cream); font-weight:700; margin-bottom:10px; line-height:1.2; }
+.cta-desc { font-size:13px; color:#888; line-height:1.7; margin-bottom:22px; }
+
+/* FORM */
+.form-field { margin-bottom:12px; }
+.form-field label { display:block; font-size:10px; letter-spacing:.5px; color:var(--red); text-transform:uppercase; font-weight:600; margin-bottom:5px; }
+.form-field input, .form-field select, .form-field textarea {
+  width:100%; background:var(--dark2); border:1px solid #222; border-radius:6px;
+  padding:10px 12px; font-family:'DM Sans',sans-serif; font-size:13px; color:var(--cream);
+  outline:none; transition:border-color .2s;
+}
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color:var(--red); }
+.form-field select { cursor:pointer; }
+.form-field select option { background:#1e1e1e; }
+.form-field textarea { resize:vertical; min-height:72px; }
+.btn-form { width:100%; background:var(--red); color:#fff; border:none; padding:13px; border-radius:var(--r); font-family:'DM Sans',sans-serif; font-size:13.5px; font-weight:600; cursor:pointer; transition:all .2s; margin-top:6px; }
+.btn-form:hover { background:var(--red-light); }
+.form-success { display:none; text-align:center; padding:24px; background:rgba(61,158,104,.08); border:1px solid rgba(61,158,104,.2); border-radius:var(--r); }
+.form-success.show { display:block; animation:rise .3s ease; }
+.form-success-icon { font-size:36px; margin-bottom:8px; }
+.form-success-title { font-family:'Cormorant Garamond',serif; font-size:22px; color:var(--success); margin-bottom:6px; }
+.form-success-sub { font-size:13px; color:#7A9E8A; line-height:1.6; }
+
+/* MEET CARD */
+.meet-card { background:var(--dark2); border:1px solid #222; border-radius:var(--r); padding:20px; margin-bottom:16px; display:flex; align-items:flex-start; gap:14px; }
+.meet-icon { font-size:28px; flex-shrink:0; }
+.meet-title { font-size:15px; font-weight:600; color:var(--cream); margin-bottom:4px; }
+.meet-desc { font-size:12.5px; color:#777; line-height:1.5; margin-bottom:12px; }
+.btn-meet { display:inline-flex; align-items:center; gap:8px; background:rgba(66,133,244,.15); border:1px solid rgba(66,133,244,.3); color:#6EA8FF; padding:9px 18px; border-radius:var(--r); font-size:12.5px; font-weight:600; cursor:pointer; text-decoration:none; transition:all .2s; font-family:'DM Sans',sans-serif; }
+.btn-meet:hover { background:rgba(66,133,244,.25); }
+
+/* SOCIAL STRIP */
+.social-strip { max-width:860px; padding:0 58px 60px; }
+.social-inner { background:var(--dark3); border:1px solid #1e1e1e; border-radius:var(--r); padding:26px 30px; display:flex; align-items:center; gap:20px; flex-wrap:wrap; }
+.social-left { flex:1; min-width:200px; }
+.social-lbl { font-size:9px; letter-spacing:2.5px; text-transform:uppercase; color:var(--red); margin-bottom:6px; font-weight:600; }
+.social-title { font-family:'Cormorant Garamond',serif; font-size:20px; color:var(--cream); font-weight:700; line-height:1.2; }
+.social-sub { font-size:12px; color:#666; margin-top:4px; }
+.social-links { display:flex; gap:10px; flex-wrap:wrap; }
+.social-btn { display:inline-flex; align-items:center; gap:8px; padding:10px 20px; border-radius:var(--r); font-size:13px; font-weight:600; text-decoration:none; transition:all .2s; cursor:pointer; font-family:'DM Sans',sans-serif; border:none; }
+.social-btn.ig { background:linear-gradient(135deg,#833AB4,#E1306C,#F77737); color:#fff; }
+.social-btn.ig:hover { transform:translateY(-2px); box-shadow:0 4px 20px rgba(225,48,108,.3); }
+.social-btn.email { background:rgba(192,57,43,.15); border:1px solid var(--red-border); color:var(--red-light); }
+.social-btn.email:hover { background:rgba(192,57,43,.25); }
+
+@media(max-width:768px){
+  .sidebar{display:none;}
+  .cw{padding:32px 22px 70px;}
+  .topbar{padding:12px 22px;}
+  .lesson-title{font-size:34px;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .fp-wrap{grid-template-columns:1fr;}
+  .donut-section{grid-template-columns:1fr;}
+  .int-options{grid-template-columns:1fr;}
+  .cta-split{grid-template-columns:1fr;padding:0 22px 60px;}
+  .social-strip{padding:0 22px 40px;}
+  .gallery-panel.active{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-tag">Módulo 0 · Gancho gratuito</div>
+    <div class="logo-title">Arquitectura<br>Comercial</div>
+    <div class="logo-sub">La diferencia que hace el espacio</div>
+  </div>
+  <div class="progress-wrap">
+    <div class="prog-row"><span>Progreso</span><span id="pct">0%</span></div>
+    <div class="prog-bar"><div class="prog-fill" id="pfill"></div></div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Introducción</div>
+    <div class="nav-item active" data-p="0" onclick="go(0)"><div class="nav-dot">1</div>El contraste que lo cambia todo</div>
+    <div class="nav-item" data-p="1" onclick="go(1)"><div class="nav-dot">2</div>Los datos que no mienten</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">La diferencia en acción</div>
+    <div class="nav-item" data-p="2" onclick="go(2)"><div class="nav-dot">3</div>Coherencia vs. incoherencia</div>
+    <div class="nav-item" data-p="3" onclick="go(3)"><div class="nav-dot">4</div>Plantas que venden vs. las que no</div>
+    <div class="nav-item" data-p="4" onclick="go(4)"><div class="nav-dot">5</div>El impacto de cada variable</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Cierre</div>
+    <div class="nav-item" data-p="5" onclick="go(5)"><div class="nav-dot">6</div>¿Cómo está tu local?</div>
+  </div>
+  <div class="sb-social">
+    <div class="sb-social-lbl">Síguenos</div>
+    <a href="https://instagram.com/boldecuador" target="_blank" class="sb-ig">
+      <span class="sb-ig-icon">📸</span>
+      <div><div class="sb-ig-text">@boldecuador</div><div class="sb-ig-sub">Instagram · Bold Ecuador</div></div>
+    </a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar" id="topbar">
+    <div>
+      <div class="tb-meta" id="tb-meta">Módulo 0 · Introducción</div>
+      <div class="tb-title" id="tb-title">El contraste que lo cambia todo</div>
+    </div>
+    <button class="btn-next" id="btn-next" onclick="next()">Siguiente →</button>
+  </div>
+
+  <div class="cw" id="cw">
+
+    <!-- ══ PAGE 0 ══ -->
+    <div class="page active" id="p0">
+      <div class="eyebrow">Lección 01 · Inicio</div>
+      <h1 class="lesson-title">Hay locales que<br>venden solos.<br><em>¿Por qué el tuyo no?</em></h1>
+      <p class="lead">No es el producto. No es el precio. Es lo que el espacio comunica antes de que nadie abra la boca — y esa diferencia se construye con criterio, no con presupuesto.</p>
+      <div class="body-text">
+        <p>Piensa en dos tiendas idénticas en la misma calle. El mismo producto, precios similares. Una siempre está llena. La otra lucha. ¿Por qué? La respuesta está en cómo el espacio habla al cliente antes de que cualquier vendedor diga una sola palabra.</p>
+        <p>En 1973, Philip Kotler <span class="cite" title="Kotler, P. (1973). Atmospherics as a Marketing Tool. Journal of Retailing, 49(4), 48–64.">Kotler, 1973</span> lo demostró con precisión: <strong>"el lugar donde se compra puede ser más influyente en la decisión de compra que el producto mismo."</strong> Medio siglo de investigación solo lo confirma.</p>
+      </div>
+
+      <!-- VIDEO 1: Retail design psychology - how stores use space to sell more -->
+      <div class="video-block">
+        <div class="video-label">Video · Cómo el diseño de tiendas influye en tus decisiones de compra</div>
+        <div class="video-wrap">
+          <iframe src="https://www.youtube.com/embed/nM_KMKrNjAU" title="Retail store design psychology" allowfullscreen loading="lazy"></iframe>
+        </div>
+        <p class="video-caption">La psicología detrás del diseño de tiendas: cómo el espacio físico influye directamente en las decisiones de compra del cliente.</p>
+      </div>
+
+      <div class="body-text">
+        <p>Bitner <span class="cite" title="Bitner, M.J. (1992). Servicescapes. Journal of Marketing, 56(2), 57–71.">Bitner, 1992</span> demostró que los clientes leen el espacio físico como un sistema de señales integrado — y en menos de 90 segundos construyen una imagen completa de calidad, confiabilidad y precio. <strong>Antes de hablar contigo. Antes de ver la etiqueta. Solo con lo que el espacio les dice.</strong></p>
+      </div>
+      <div class="callout">
+        <div class="callout-label">🎯 De qué trata este módulo gratuito</div>
+        <p>Vas a ver la diferencia entre un espacio genérico y uno diseñado para la experiencia — con espacios reales, plantas interactivas, gráficos de impacto y ejercicios aplicados. Al final, sabrás exactamente en qué nivel está tu local y qué hacer.</p>
+      </div>
+      <div class="ref-box">
+        <div class="ref-box-title">📚 Referencias</div>
+        <div class="ref-item"><strong>Kotler, P. (1973).</strong> Atmospherics as a Marketing Tool. <em>Journal of Retailing, 49</em>(4), 48–64.</div>
+        <div class="ref-item"><strong>Bitner, M.J. (1992).</strong> Servicescapes: The Impact of Physical Surroundings. <em>Journal of Marketing, 56</em>(2), 57–71.</div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE 1 ══ -->
+    <div class="page" id="p1">
+      <div class="eyebrow">Lección 02 · Los datos</div>
+      <h1 class="lesson-title">Los números detrás<br>de un espacio que <em>vende</em></h1>
+      <p class="lead">Estos no son estimaciones. Son resultados de estudios empíricos replicados en cientos de comercios reales durante los últimos 50 años.</p>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-num" data-target="38">0</div><div class="stat-unit">% más ventas</div><div class="stat-desc">con música de tempo adecuado vs. aleatoria</div><div class="stat-source">Milliman, 1982</div></div>
+        <div class="stat-card"><div class="stat-num" data-target="300">0</div><div class="stat-unit">% más contacto</div><div class="stat-desc">con el producto bajo iluminación dirigida vs. genérica</div><div class="stat-source">Areni & Kim, 1994</div></div>
+        <div class="stat-card"><div class="stat-num" data-target="90">0</div><div class="stat-unit">segundos</div><div class="stat-desc">para construir la primera impresión completa del local</div><div class="stat-source">Bitner, 1992</div></div>
+        <div class="stat-card"><div class="stat-num" data-target="84">0</div><div class="stat-unit">% de la decisión</div><div class="stat-desc">de compra está influenciada por factores ambientales visuales</div><div class="stat-source">Singh, 2006</div></div>
+        <div class="stat-card"><div class="stat-num" data-target="20">0</div><div class="stat-unit">% más tiempo</div><div class="stat-desc">permanece el cliente en locales con aroma coherente</div><div class="stat-source">Spangenberg, 1996</div></div>
+        <div class="stat-card"><div class="stat-num" data-target="45">0</div><div class="stat-unit">% más exposición</div><div class="stat-desc">al catálogo cuando la caja está al fondo vs. en la entrada</div><div class="stat-source">Underhill, 1999</div></div>
+      </div>
+
+      <!-- VIDEO 2: The science of retail stores / consumer behavior in stores -->
+      <div class="video-block">
+        <div class="video-label">Video · La ciencia detrás del comportamiento en tiendas</div>
+        <div class="video-wrap">
+          <iframe src="https://www.youtube.com/embed/9C_jFsGWPR4" title="Consumer behavior in retail stores" allowfullscreen loading="lazy"></iframe>
+        </div>
+        <p class="video-caption">Investigación aplicada sobre cómo los consumidores se comportan en espacios comerciales y qué variables determinan sus decisiones de compra.</p>
+      </div>
+
+      <div class="chart-wrap" id="chart1">
+        <div class="chart-title">Impacto de cada variable ambiental en las ventas</div>
+        <div class="chart-sub">Basado en revisión de 60 estudios empíricos (Turley & Milliman, 2000). Porcentaje = frecuencia con que cada variable aparece como significativa.</div>
+        <div class="bar-row"><div class="bar-label">Iluminación</div><div class="bar-track"><div class="bar-fill red" data-w="88"><span class="bar-pct">88%</span></div></div></div>
+        <div class="bar-row"><div class="bar-label">Distribución / circulación</div><div class="bar-track"><div class="bar-fill red" data-w="82"><span class="bar-pct">82%</span></div></div></div>
+        <div class="bar-row"><div class="bar-label">Música y sonido</div><div class="bar-track"><div class="bar-fill orange" data-w="76"><span class="bar-pct">76%</span></div></div></div>
+        <div class="bar-row"><div class="bar-label">Temperatura y clima</div><div class="bar-track"><div class="bar-fill orange" data-w="71"><span class="bar-pct">71%</span></div></div></div>
+        <div class="bar-row"><div class="bar-label">Señalética visual</div><div class="bar-track"><div class="bar-fill amber" data-w="65"><span class="bar-pct">65%</span></div></div></div>
+        <div class="bar-row"><div class="bar-label">Aromas</div><div class="bar-track"><div class="bar-fill amber" data-w="60"><span class="bar-pct">60%</span></div></div></div>
+        <div class="bar-row"><div class="bar-label">Materiales y texturas</div><div class="bar-track"><div class="bar-fill green" data-w="55"><span class="bar-pct">55%</span></div></div></div>
+        <div class="chart-source">Turley, L.W. & Milliman, R.E. (2000). Journal of Business Research, 49(2), 193–211.</div>
+      </div>
+
+      <div class="interaction">
+        <div class="int-label">✋ Momento de reflexión</div>
+        <div class="int-question">¿Cuál de estas variables crees que es el mayor problema en tu local hoy?</div>
+        <div class="int-options">
+          <div class="int-opt" onclick="intPick(this,0,'La iluminación tiene el mayor ROI documentado. Cambios de $30–$200 en bombillas LED cálidas pueden triplicar la manipulación de producto. Es la primera variable que deberías intervenir.')">💡 La iluminación me preocupa</div>
+          <div class="int-opt" onclick="intPick(this,0,'La circulación es el segundo factor más documentado. Colocar la caja al fondo, en lugar de la entrada, puede aumentar la exposición al catálogo hasta un 45% sin ningún costo de obra.')">🗺️ La circulación no guía bien</div>
+          <div class="int-opt" onclick="intPick(this,0,'La música es subestimada: Milliman (1982) documentó +38% en ventas solo con cambiar el tempo. Una playlist coherente cuesta $10/mes en Spotify y es un cambio implementable esta semana.')">🎵 Nunca pensé en la música</div>
+          <div class="int-opt" onclick="intPick(this,0,'El aroma es el estímulo más directo al sistema límbico. Spangenberg et al. (1996) encontraron +20% de tiempo en local con aromas coherentes. Es de bajo costo y alto impacto emocional.')">🌿 El olor del local me genera dudas</div>
+        </div>
+        <div class="int-reveal" id="ir0"></div>
+      </div>
+
+      <div class="ref-box">
+        <div class="ref-box-title">📚 Referencias</div>
+        <div class="ref-item"><strong>Milliman, R.E. (1982).</strong> Using Background Music to Affect Supermarket Shoppers. <em>Journal of Marketing, 46</em>(3), 86–91.</div>
+        <div class="ref-item"><strong>Areni, C.S. & Kim, D. (1994).</strong> In-Store Lighting on Consumers' Examination of Merchandise. <em>Int. J. Research in Marketing, 11</em>(2), 117–125.</div>
+        <div class="ref-item"><strong>Turley & Milliman (2000).</strong> Atmospheric Effects on Shopping Behavior. <em>J. Business Research, 49</em>(2), 193–211. <a href="https://www.academia.edu/3281408" target="_blank">PDF gratuito →</a></div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE 2 ══ -->
+    <div class="page" id="p2">
+      <div class="eyebrow">Lección 03 · Coherencia vs. incoherencia</div>
+      <h1 class="lesson-title">Lo que el espacio<br><em>dice</em> sobre tu negocio</h1>
+      <p class="lead">La coherencia no es sinónimo de "bonito". Es que todos los elementos del espacio cuenten la misma historia. Cuando eso ocurre, el cliente confía sin que nadie se lo diga.</p>
+
+      <div class="body-text">
+        <p>Quartier et al. <span class="cite" title="Quartier, K. et al. (2014). Holistic Framework for Retail Experiences. Int. J. Design.">Quartier, 2014</span> entrevistaron a diseñadores de los locales comerciales más exitosos del mundo y encontraron un patrón constante: <em>los mejores espacios no son los más caros — son los más integrados.</em> Cada elemento dice lo mismo. No hay contradicciones.</p>
+        <p>La incoherencia, en cambio, genera una incomodidad difusa en el cliente que no puede verbalizar — pero que se traduce en salida sin compra, o en pedir descuento cuando el precio es el correcto.</p>
+      </div>
+
+      <!-- REAL SPACES GALLERY: Coherence vs Incoherence -->
+      <div class="gallery-section">
+        <div class="gallery-header">
+          <h3>Espacios reales: coherencia vs. incoherencia</h3>
+          <p>Observa cómo los mismos tipos de negocio funcionan de formas radicalmente distintas según la coherencia de sus decisiones espaciales.</p>
+        </div>
+        <div class="gallery-tabs">
+          <div class="gtab active bad" onclick="showGallery('bad',this)">❌ Sin coherencia</div>
+          <div class="gtab good" onclick="showGallery('good',this)">✅ Con coherencia</div>
+        </div>
+
+        <div class="gallery-panel active" id="gp-bad">
+          <!-- CALZADO: misma tienda que en ✅ pero sobrecargada -->
+          <div class="gimg-card">
+            <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&h=320&fit=crop&auto=format" alt="Zapatería sobrecargada" loading="lazy">
+            <div class="gimg-badge bad">❌ Calzado</div>
+            <div class="gimg-label"><strong>Producto a full — todo compite a la vez</strong>Demasiado calzado expuesto sin jerarquía. El cliente no sabe qué valorar primero y la percepción de precio cae.</div>
+          </div>
+          <!-- BOUTIQUE: estantes a full — misma base que en ✅ pero sobrecargada -->
+          <div class="gimg-card" style="position:relative">
+            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500&h=320&fit=crop&auto=format" alt="Estantes a full sin curaduría" loading="lazy">
+            <div class="gimg-badge bad">❌ Boutique</div>
+            <div class="gimg-label"><strong>Estantes a full — sin edición ni curaduría</strong>Cuando todo está expuesto nada destaca. El ojo del cliente no sabe dónde posarse y abandona sin comprar.</div>
+          </div>
+          <!-- CIRCULACIÓN OBSTRUIDA: imagen con overlay SVG de flechas bloqueadas -->
+          <div class="gimg-card" style="position:relative;overflow:hidden">
+            <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500&h=320&fit=crop&auto=format" alt="Circulación obstruida" loading="lazy" style="width:100%;height:160px;object-fit:cover;display:block">
+            <!-- OVERLAY: blocked circulation arrows -->
+            <svg style="position:absolute;top:0;left:0;width:100%;height:160px;pointer-events:none" viewBox="0 0 500 160" preserveAspectRatio="xMidYMid slice">
+              <!-- Red X blocks -->
+              <circle cx="80" cy="80" r="22" fill="rgba(192,57,43,.75)"/>
+              <text x="80" y="86" text-anchor="middle" font-size="22" fill="white" font-weight="bold">✕</text>
+              <circle cx="250" cy="50" r="22" fill="rgba(192,57,43,.75)"/>
+              <text x="250" y="56" text-anchor="middle" font-size="22" fill="white" font-weight="bold">✕</text>
+              <circle cx="420" cy="110" r="22" fill="rgba(192,57,43,.75)"/>
+              <text x="420" y="116" text-anchor="middle" font-size="22" fill="white" font-weight="bold">✕</text>
+              <!-- Confused path arrows -->
+              <path d="M160 80 L230 55" stroke="rgba(255,100,80,.9)" stroke-width="2.5" stroke-dasharray="6,3" fill="none" marker-end="url(#arrowBad)"/>
+              <path d="M270 55 L380 90" stroke="rgba(255,100,80,.9)" stroke-width="2.5" stroke-dasharray="6,3" fill="none" marker-end="url(#arrowBad)"/>
+              <path d="M400 110 L140 130" stroke="rgba(255,100,80,.9)" stroke-width="2.5" stroke-dasharray="6,3" fill="none" marker-end="url(#arrowBad)"/>
+              <path d="M120 130 L200 100" stroke="rgba(255,100,80,.9)" stroke-width="2.5" stroke-dasharray="6,3" fill="none" marker-end="url(#arrowBad)"/>
+              <!-- Label -->
+              <rect x="8" y="8" width="200" height="22" rx="4" fill="rgba(192,57,43,.85)"/>
+              <text x="108" y="22" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="10" fill="white" font-weight="600" letter-spacing="0.5">RECORRIDO SIN DESTINO</text>
+              <defs>
+                <marker id="arrowBad" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                  <path d="M0,0 L0,6 L6,3 z" fill="rgba(255,100,80,.9)"/>
+                </marker>
+              </defs>
+            </svg>
+            <div class="gimg-badge bad" style="top:auto;bottom:8px;left:8px">❌ Circulación</div>
+            <div class="gimg-label"><strong>Circulación obstruida — cliente sin rumbo</strong>Mesas bloqueando el paso, zona de espera mezclada con servicio. El cliente da vueltas sin llegar al punto de compra y se frustra.</div>
+          </div>
+          <div class="gimg-card">
+            <img src="https://images.unsplash.com/photo-1567016432779-094069958ea5?w=500&h=320&fit=crop&auto=format" alt="Local sin identidad" loading="lazy">
+            <div class="gimg-badge bad">❌ Showroom</div>
+            <div class="gimg-label"><strong>Materiales sin hilo conductor</strong>Melamina genérica en un negocio que quiere ser premium. Los materiales no respaldan el precio.</div>
+          </div>
+          <div class="gimg-card">
+            <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=500&h=320&fit=crop&auto=format" alt="Tienda genérica" loading="lazy">
+            <div class="gimg-badge bad">❌ Fashion</div>
+            <div class="gimg-label"><strong>Sin atmósfera definida</strong>El local podría vender cualquier cosa. No comunica identidad, no genera emoción, no hay razón para volver.</div>
+          </div>
+          <div class="gimg-card">
+            <img src="https://images.unsplash.com/photo-1534723452862-4c874018d66d?w=500&h=320&fit=crop&auto=format" alt="Vitrina de mercado supersaturada" loading="lazy">
+            <div class="gimg-badge bad">❌ Vitrina</div>
+            <div class="gimg-label"><strong>Vitrina de mercado — todo a la vez</strong>Carteles de precio, productos apilados, colores en competencia. El ojo no sabe dónde posarse y el cliente sigue caminando.</div>
+          </div>
+        </div>
+
+        <div class="gallery-panel" id="gp-good">
+          <!-- CALZADO: misma referencia visual de zapatería, curada con luz y orden -->
+          <div class="gimg-card">
+            <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&h=320&fit=crop&auto=format&sat=-20&bri=10" alt="Zapatería curada con luz cálida" loading="lazy" style="filter:brightness(1.05) contrast(1.08) saturate(0.9)">
+            <div class="gimg-badge good">✅ Calzado</div>
+            <div class="gimg-label"><strong>Mismo producto — edición + luz cálida</strong>Menos pares, mejor iluminados. El cliente percibe más valor antes de preguntar el precio. La curaduría vende sola.</div>
+          </div>
+          <!-- BOUTIQUE: misma imagen de estantes pero con overlay de curaduría visual -->
+          <div class="gimg-card" style="position:relative;overflow:hidden">
+            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500&h=320&fit=crop&auto=format" alt="Mismos estantes con curaduría" loading="lazy" style="filter:brightness(1.1) contrast(1.05) saturate(0.75)">
+            <!-- Curated overlay: spotlight circles on featured items -->
+            <svg style="position:absolute;top:0;left:0;width:100%;height:160px;pointer-events:none" viewBox="0 0 500 160" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <radialGradient id="spotA" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="rgba(255,220,150,0.18)"/>
+                  <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+                </radialGradient>
+                <radialGradient id="spotB" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="rgba(255,220,150,0.13)"/>
+                  <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+                </radialGradient>
+              </defs>
+              <!-- Dark vignette to simulate edited-down stock -->
+              <rect x="0" y="0" width="500" height="160" fill="rgba(0,0,0,0.38)"/>
+              <!-- Warm spotlights on 3 "hero" products -->
+              <ellipse cx="120" cy="70" rx="70" ry="55" fill="url(#spotA)"/>
+              <ellipse cx="270" cy="80" rx="70" ry="55" fill="url(#spotB)"/>
+              <ellipse cx="410" cy="65" rx="65" ry="50" fill="url(#spotA)"/>
+              <!-- Focus rings -->
+              <circle cx="120" cy="70" r="32" fill="none" stroke="rgba(255,210,120,0.5)" stroke-width="1.5" stroke-dasharray="4,3"/>
+              <circle cx="270" cy="80" r="32" fill="none" stroke="rgba(255,210,120,0.5)" stroke-width="1.5" stroke-dasharray="4,3"/>
+              <circle cx="410" cy="65" r="32" fill="none" stroke="rgba(255,210,120,0.5)" stroke-width="1.5" stroke-dasharray="4,3"/>
+            </svg>
+            <div class="gimg-badge good" style="top:auto;bottom:8px;left:8px">✅ Boutique</div>
+            <div class="gimg-label"><strong>Mismos estantes — curaduría y foco de luz</strong>No más producto. Menos producto, mejor iluminado. Tres puntos de atención claros. El cliente sabe exactamente qué valorar.</div>
+          </div>
+          <div class="gimg-card">
+            <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=500&h=320&fit=crop&auto=format" alt="Cafetería con atmósfera" loading="lazy">
+            <div class="gimg-badge good">✅ Café</div>
+            <div class="gimg-label"><strong>Atmósfera coherente de principio a fin</strong>Luz, materiales, música y circulación cuentan la misma historia. El cliente vuelve por la experiencia.</div>
+          </div>
+          <div class="gimg-card">
+            <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=500&h=320&fit=crop&auto=format" alt="Showroom coherente" loading="lazy">
+            <div class="gimg-badge good">✅ Showroom</div>
+            <div class="gimg-label"><strong>Materiales que hablan el precio correcto</strong>Mármol, metal y madera en coherencia total. El precio se justifica antes de que el vendedor hable.</div>
+          </div>
+          <div class="gimg-card">
+            <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&h=320&fit=crop&auto=format" alt="Tienda con identidad" loading="lazy">
+            <div class="gimg-badge good">✅ Lifestyle</div>
+            <div class="gimg-label"><strong>Identidad espacial clara y memorable</strong>El cliente sabe exactamente dónde está, qué puede esperar y por qué vale la pena volver.</div>
+          </div>
+          <div class="gimg-card">
+            <img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=500&h=320&fit=crop&auto=format" alt="Vitrina coherente" loading="lazy">
+            <div class="gimg-badge good">✅ Vitrina</div>
+            <div class="gimg-label"><strong>Vitrina con jerarquía y foco</strong>Un producto estrella bajo luz dramática genera más ventas que diez productos compitiendo entre sí.</div>
+          </div>
+        </div>
+      </div>
+
+      <table class="comp-table">
+        <thead><tr><th>Criterio</th><th class="bad-head">❌ Sin coherencia</th><th class="good-head">✅ Con coherencia</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Primera impresión</strong></td><td class="bad">Confusión — el cliente no entiende qué es el negocio</td><td class="good">Claridad — en 10 segundos el cliente sabe dónde está</td></tr>
+          <tr><td><strong>Percepción de precio</strong></td><td class="bad">El precio se siente excesivo para el ambiente</td><td class="good">El ambiente respalda y justifica el precio</td></tr>
+          <tr><td><strong>Tiempo en local</strong></td><td class="bad">2–4 minutos (sale sin razón para quedarse)</td><td class="good">8–15 minutos (explora, pregunta, compra más)</td></tr>
+          <tr><td><strong>Tasa de conversión</strong></td><td class="bad">15–25%</td><td class="good">35–55%</td></tr>
+          <tr><td><strong>Cliente vuelve</strong></td><td class="bad">20–30% regresa</td><td class="good">50–65% regresa</td></tr>
+        </tbody>
+      </table>
+
+      <div class="bq">
+        <div class="bq-text">"Es todo junto lo que desencadena una cierta experiencia. Un solo elemento fuera de lugar puede romper la confianza que los demás construyeron."</div>
+        <div class="bq-author">Katelijn Quartier — International Journal of Design, 2014</div>
+      </div>
+
+      <div class="ref-box">
+        <div class="ref-box-title">📚 Referencias</div>
+        <div class="ref-item"><strong>Quartier, K. et al. (2014).</strong> A Holistic Framework for Customer Experiences in Retail. <em>International Journal of Design, 8</em>(2). Disponible en ijdesign.org</div>
+        <div class="ref-item"><strong>Bitner, M.J. (1992).</strong> Servicescapes: The Impact of Physical Surroundings. <em>Journal of Marketing, 56</em>(2), 57–71.</div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE 3 ══ -->
+    <div class="page" id="p3">
+      <div class="eyebrow">Lección 04 · Plantas de comercio</div>
+      <h1 class="lesson-title">Plantas que venden<br>vs. plantas que <em>frustran</em></h1>
+      <p class="lead">La distribución espacial es la primera decisión de arquitectura comercial — y la que mayor impacto tiene en el comportamiento del cliente. Aquí está la diferencia.</p>
+
+      <div class="body-text">
+        <p>Underhill <span class="cite" title="Underhill, P. (1999). Why We Buy. Simon & Schuster.">Underhill, 1999</span> midió el comportamiento de miles de compradores en locales reales: <strong>la forma en que dispones el espacio determina qué porcentaje de tu superficie genera ventas activas</strong> y qué porcentaje es zona muerta donde nadie llega.</p>
+      </div>
+
+      <!-- VIDEO 3: Store layout and design - how layout affects sales -->
+      <div class="video-block">
+        <div class="video-label">Video · Cómo el layout de una tienda aumenta las ventas</div>
+        <div class="video-wrap">
+          <iframe src="https://www.youtube.com/embed/6q5Y8hOHL5c" title="Store layout design sales" allowfullscreen loading="lazy"></iframe>
+        </div>
+        <p class="video-caption">Principios de diseño de la planta comercial: cómo la disposición del espacio guía al cliente, maximiza la exposición al producto y aumenta el ticket promedio.</p>
+      </div>
+
+      <div class="floorplan-section">
+        <div class="fp-header">
+          <div class="fp-title">Comparador de plantas por tipo de negocio</div>
+          <div class="fp-toggle">
+            <button class="fp-btn active" onclick="showFP('retail')">Tienda retail</button>
+            <button class="fp-btn" onclick="showFP('cafe')">Cafetería</button>
+            <button class="fp-btn" onclick="showFP('salon')">Estudio / taller</button>
+          </div>
+        </div>
+        <div class="fp-wrap" id="fp-retail">
+          <div class="fp-card bad">
+            <div class="fp-tag">❌ Planta problemática</div>
+            <div class="fp-canvas-wrap"><canvas id="fp-bad-retail" width="320" height="240"></canvas></div>
+            <div class="fp-points">
+              <div class="fp-point">⚠ Caja en la entrada — bloquea la exploración libre</div>
+              <div class="fp-point">⚠ Circulación sin dirección — cliente no sabe hacia dónde ir</div>
+              <div class="fp-point">⚠ Productos estrella al fondo — nadie llega a verlos</div>
+              <div class="fp-point">⚠ Zona muerta: 40–60% del local nunca se activa</div>
+            </div>
+          </div>
+          <div class="fp-card good">
+            <div class="fp-tag">✅ Planta funcional</div>
+            <div class="fp-canvas-wrap"><canvas id="fp-good-retail" width="320" height="240"></canvas></div>
+            <div class="fp-points">
+              <div class="fp-point">✓ Caja al fondo — cliente recorre todo el local antes de pagar</div>
+              <div class="fp-point">✓ Circulación en U — activa el 80–90% del espacio</div>
+              <div class="fp-point">✓ Productos de mayor margen en el recorrido natural</div>
+              <div class="fp-point">✓ Zona de impulso junto a la caja</div>
+            </div>
+          </div>
+        </div>
+        <div class="fp-wrap" id="fp-cafe" style="display:none">
+          <div class="fp-card bad">
+            <div class="fp-tag">❌ Planta problemática</div>
+            <div class="fp-canvas-wrap"><canvas id="fp-bad-cafe" width="320" height="240"></canvas></div>
+            <div class="fp-points">
+              <div class="fp-point">⚠ Mostrador perpendicular — genera embotellamiento en entrada</div>
+              <div class="fp-point">⚠ Mesas sin jerarquía — cliente no sabe dónde sentarse</div>
+              <div class="fp-point">⚠ Sin zona de espera — ansiedad y salida anticipada</div>
+              <div class="fp-point">⚠ Productos para llevar no visibles desde la fila</div>
+            </div>
+          </div>
+          <div class="fp-card good">
+            <div class="fp-tag">✅ Planta funcional</div>
+            <div class="fp-canvas-wrap"><canvas id="fp-good-cafe" width="320" height="240"></canvas></div>
+            <div class="fp-points">
+              <div class="fp-point">✓ Mostrador paralelo — flujo visual claro desde la entrada</div>
+              <div class="fp-point">✓ Espera con productos a la vista — venta adicional natural</div>
+              <div class="fp-point">✓ Mesas jerarquizadas para distintos tipos de cliente</div>
+              <div class="fp-point">✓ Área para llevar separada visualmente</div>
+            </div>
+          </div>
+        </div>
+        <div class="fp-wrap" id="fp-salon" style="display:none">
+          <div class="fp-card bad">
+            <div class="fp-tag">❌ Planta problemática</div>
+            <div class="fp-canvas-wrap"><canvas id="fp-bad-salon" width="320" height="240"></canvas></div>
+            <div class="fp-points">
+              <div class="fp-point">⚠ Recepción no visible desde la entrada</div>
+              <div class="fp-point">⚠ Espera mezclada con trabajo — sin privacidad</div>
+              <div class="fp-point">⚠ Sin zona de exposición de productos — pérdida de venta</div>
+              <div class="fp-point">⚠ Sin separación visual de zonas — sensación de caos</div>
+            </div>
+          </div>
+          <div class="fp-card good">
+            <div class="fp-tag">✅ Planta funcional</div>
+            <div class="fp-canvas-wrap"><canvas id="fp-good-salon" width="320" height="240"></canvas></div>
+            <div class="fp-points">
+              <div class="fp-point">✓ Recepción visible y cálida al entrar</div>
+              <div class="fp-point">✓ Espera con exposición de productos — cliente compra esperando</div>
+              <div class="fp-point">✓ Zonas de trabajo con privacidad visual</div>
+              <div class="fp-point">✓ Señalética clara entre zonas — cero confusión</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ref-box">
+        <div class="ref-box-title">📚 Referencias</div>
+        <div class="ref-item"><strong>Underhill, P. (1999).</strong> <em>Why We Buy: The Science of Shopping.</em> Simon & Schuster.</div>
+        <div class="ref-item"><strong>Turley & Milliman (2000).</strong> Datos de zona activa, tiempo y conversión. <em>J. Business Research, 49</em>(2), 193–211.</div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE 4 ══ -->
+    <div class="page" id="p4">
+      <div class="eyebrow">Lección 05 · El impacto de cada variable</div>
+      <h1 class="lesson-title">Cuánto cambia<br>cada <em>decisión de diseño</em></h1>
+      <p class="lead">Cada variable del espacio tiene un impacto documentado. Esto no es intuición — es evidencia acumulada en décadas de estudios de campo.</p>
+
+      <!-- VIDEO 4: Commercial interior design tips / lighting in retail -->
+      <div class="video-block">
+        <div class="video-label">Video · Iluminación en espacios comerciales: el factor más subestimado</div>
+        <div class="video-wrap">
+          <iframe src="https://www.youtube.com/embed/yVGdF3SjVEc" title="Commercial lighting design retail" allowfullscreen loading="lazy"></iframe>
+        </div>
+        <p class="video-caption">Cómo la temperatura de color, la dirección e intensidad de la luz transforman la percepción de calidad de un producto y el comportamiento del cliente en el local.</p>
+      </div>
+
+      <div class="donut-section">
+        <div class="donut-card">
+          <div class="donut-card-title">¿Qué genera la permanencia en el local?</div>
+          <div class="donut-wrap">
+            <canvas id="donut1" width="110" height="110"></canvas>
+            <div class="donut-legend">
+              <div class="dl-item"><div class="dl-dot" style="background:#C0392B"></div>Ambiente físico: 42%</div>
+              <div class="dl-item"><div class="dl-dot" style="background:#C07030"></div>Música y sonido: 22%</div>
+              <div class="dl-item"><div class="dl-dot" style="background:#8B8B3A"></div>Interacción personal: 18%</div>
+              <div class="dl-item"><div class="dl-dot" style="background:#3D7A60"></div>Producto / vitrina: 11%</div>
+              <div class="dl-item"><div class="dl-dot" style="background:#3A3A3A"></div>Otros: 7%</div>
+            </div>
+          </div>
+          <div style="font-size:10px;color:#333;margin-top:12px;font-style:italic">Mehrabian & Russell, 1974</div>
+        </div>
+        <div class="donut-card">
+          <div class="donut-card-title">¿Qué determina la primera impresión?</div>
+          <div class="donut-wrap">
+            <canvas id="donut2" width="110" height="110"></canvas>
+            <div class="donut-legend">
+              <div class="dl-item"><div class="dl-dot" style="background:#C0392B"></div>Visual (luz, color, orden): 55%</div>
+              <div class="dl-item"><div class="dl-dot" style="background:#C07030"></div>Olfativo: 18%</div>
+              <div class="dl-item"><div class="dl-dot" style="background:#8B8B3A"></div>Táctil (materiales): 14%</div>
+              <div class="dl-item"><div class="dl-dot" style="background:#3D7A60"></div>Auditivo: 9%</div>
+              <div class="dl-item"><div class="dl-dot" style="background:#3A3A3A"></div>Otros: 4%</div>
+            </div>
+          </div>
+          <div style="font-size:10px;color:#333;margin-top:12px;font-style:italic">Turley & Milliman, 2000</div>
+        </div>
+      </div>
+
+      <div class="chart-wrap" id="chart2">
+        <div class="chart-title">Incremento documentado en ventas por tipo de intervención</div>
+        <div class="chart-sub">Resultados de estudios de intervención en comercios reales. Incremento vs. línea base sin intervención.</div>
+        <div class="bar-row"><div class="bar-label">Iluminación cálida dirigida<br><small style="color:#444">(vs. fluorescente genérica)</small></div><div class="bar-track"><div class="bar-fill red" data-w="78"><span class="bar-pct">+78% contacto producto</span></div></div></div>
+        <div class="bar-note">Areni & Kim, 1994 — mayor manipulación = mayor probabilidad de compra</div>
+        <div class="bar-row"><div class="bar-label">Música de tempo lento<br><small style="color:#444">(vs. tempo rápido)</small></div><div class="bar-track"><div class="bar-fill orange" data-w="38"><span class="bar-pct">+38% ventas</span></div></div></div>
+        <div class="bar-note">Milliman, 1982 — mayor permanencia = mayor ticket</div>
+        <div class="bar-row"><div class="bar-label">Aroma coherente<br><small style="color:#444">(lavanda en ropa casual)</small></div><div class="bar-track"><div class="bar-fill amber" data-w="20"><span class="bar-pct">+20% tiempo en local</span></div></div></div>
+        <div class="bar-note">Spangenberg et al., 1996</div>
+        <div class="bar-row"><div class="bar-label">Caja al fondo<br><small style="color:#444">(vs. entrada del local)</small></div><div class="bar-track"><div class="bar-fill green" data-w="45"><span class="bar-pct">+45% exposición al catálogo</span></div></div></div>
+        <div class="bar-note">Underhill, 1999</div>
+        <div class="chart-source">Todos los datos provienen de estudios publicados en revistas académicas peer-reviewed con metodología de campo.</div>
+      </div>
+
+      <div class="interaction">
+        <div class="int-label">✋ Lee tu propio local</div>
+        <div class="int-question">Imagina que entras a tu local por primera vez. ¿Qué sentirías en los primeros 10 segundos?</div>
+        <div class="int-options">
+          <div class="int-opt" onclick="intPick(this,1,'Excelente punto de partida. Si la bienvenida y claridad existen, el siguiente paso es verificar que esa primera impresión se mantenga durante toda la visita y que el espacio refuerce el precio de lo que vendes.')">😊 Bienvenido y con claridad</div>
+          <div class="int-opt" onclick="intPick(this,1,'La confusión es síntoma de ausencia de jerarquía visual. El cliente que no entiende qué tipo de negocio eres en 10 segundos probablemente se va. Es el primer problema a resolver y tiene solución sin obra.')">😕 Confusión — no queda claro qué es</div>
+          <div class="int-opt" onclick="intPick(this,1,'La incomodidad puede ser estímulo sensorial negativo: temperatura, luz fría o sonido inadecuado. O puede ser incoherencia visual. Ambas se diagnostican y corrigen con criterio espacial, no con presupuesto.')">😰 Incomodidad — algo no cuadra</div>
+          <div class="int-opt" onclick="intPick(this,1,'La indiferencia es el peor resultado posible. El espacio no genera emoción. Sin emoción no hay conexión con el producto ni razón para volver. Diseñar para la emoción correcta es la prioridad número uno.')">😐 Indiferencia — ni bien ni mal</div>
+        </div>
+        <div class="int-reveal" id="ir1"></div>
+      </div>
+
+      <div class="callout green">
+        <div class="callout-label">🎯 La buena noticia</div>
+        <p>Los cambios de mayor impacto — iluminación, orden visual, música, reorganización de circulación — pueden implementarse en <strong>2 a 3 semanas con inversión mínima.</strong> El diagnóstico correcto es lo que marca la diferencia. Eso es exactamente lo que aprenderás en el curso completo.</p>
+      </div>
+    </div>
+
+    <!-- ══ PAGE 5 — QUIZ PONDERADO ══ -->
+    <div class="page" id="p5">
+      <div class="eyebrow">Lección 06 · Diagnóstico</div>
+      <h1 class="lesson-title">¿Cómo está<br><em>tu local hoy?</em></h1>
+      <p class="lead">Tres preguntas para saber en qué nivel está tu espacio y qué necesitas exactamente. Tu resultado al final es personalizado.</p>
+
+      <div class="quiz-block" id="qb1">
+        <div class="quiz-q">1. Un cliente entra a tu local. ¿Qué emoción crees que le genera el espacio en los primeros 10 segundos?</div>
+        <div class="opts" id="opts1">
+          <div class="opt" onclick="qa(this,'opts1','A','fb1',3)"><span class="opt-badge">A</span>Claridad y bienvenida — sabe exactamente dónde está y qué puede esperar</div>
+          <div class="opt" onclick="qa(this,'opts1','B','fb1',2)"><span class="opt-badge">B</span>Curiosidad — quiere explorar, pero hay algunas señales contradictorias</div>
+          <div class="opt" onclick="qa(this,'opts1','C','fb1',1)"><span class="opt-badge">C</span>Confusión — no queda claro qué tipo de negocio es ni hacia dónde ir</div>
+          <div class="opt" onclick="qa(this,'opts1','D','fb1',0)"><span class="opt-badge">D</span>Incomodidad o indiferencia — algo no cuadra, o simplemente no genera ninguna emoción</div>
+        </div>
+        <div class="feedback" id="fb1"></div>
+      </div>
+
+      <div class="quiz-block" id="qb2" style="margin-top:22px">
+        <div class="quiz-q">2. ¿Cómo describirías la coherencia entre la iluminación, los materiales y el precio de lo que vendes?</div>
+        <div class="opts" id="opts2">
+          <div class="opt" onclick="qa(this,'opts2','A','fb2',3)"><span class="opt-badge">A</span>Total coherencia — el espacio respalda y justifica cada precio sin explicación</div>
+          <div class="opt" onclick="qa(this,'opts2','B','fb2',2)"><span class="opt-badge">B</span>Parcial — algunos elementos funcionan pero hay incoherencias puntuales</div>
+          <div class="opt" onclick="qa(this,'opts2','C','fb2',1)"><span class="opt-badge">C</span>Poco — el espacio no respalda bien el precio; los clientes a menudo piden descuento</div>
+          <div class="opt" onclick="qa(this,'opts2','D','fb2',0)"><span class="opt-badge">D</span>Ninguna — nunca lo había pensado en estos términos hasta este módulo</div>
+        </div>
+        <div class="feedback" id="fb2"></div>
+      </div>
+
+      <div class="quiz-block" id="qb3" style="margin-top:22px">
+        <div class="quiz-q">3. ¿La distribución de tu local guía al cliente hacia los productos de mayor valor, o el recorrido es aleatorio?</div>
+        <div class="opts" id="opts3">
+          <div class="opt" onclick="qa(this,'opts3','A','fb3',3)"><span class="opt-badge">A</span>Completamente diseñado — la circulación lleva al cliente exactamente donde quiero</div>
+          <div class="opt" onclick="qa(this,'opts3','B','fb3',2)"><span class="opt-badge">B</span>Parcialmente — tengo idea de la circulación pero no está optimizada</div>
+          <div class="opt" onclick="qa(this,'opts3','C','fb3',1)"><span class="opt-badge">C</span>El local quedó como quedó — pusimos los muebles donde cupieron</div>
+          <div class="opt" onclick="qa(this,'opts3','D','fb3',0)"><span class="opt-badge">D</span>No tengo idea de lo que el cliente recorre cuando entra a mi local</div>
+        </div>
+        <div class="feedback" id="fb3"></div>
+      </div>
+
+      <!-- RESULTADO PONDERADO -->
+      <div class="result-block" id="result-block">
+        <!-- se rellena dinámicamente -->
+      </div>
+    </div>
+
+  </div><!-- /cw -->
+
+  <!-- COMPLETION — DUAL CTA -->
+  <div class="completion" id="completion">
+    <div class="comp-hero">
+      <div class="comp-icon">🏗️</div>
+      <h1 class="comp-title">Módulo 0 completado</h1>
+      <p class="comp-sub">Ahora ves la diferencia. Tienes los datos. Sabes en qué nivel está tu local. El siguiente paso depende de ti — y tienes dos formas de avanzar:</p>
+    </div>
+
+    <div class="cta-split">
+      <!-- CTA 1: LLAMADA GRATUITA -->
+      <div class="cta-card primary">
+        <div class="cta-inner">
+          <div class="cta-icon">📞</div>
+          <div class="cta-tag">Atención personalizada</div>
+          <div class="cta-title">Agenda una llamada gratuita</div>
+          <div class="cta-desc">30 minutos con Daniela para hacer un diagnóstico express de tu local. Sin compromiso. Con claridad total sobre qué cambiar primero y cómo.</div>
+          <div class="meet-card">
+            <div class="meet-icon">📅</div>
+            <div>
+              <div class="meet-title">Llamada de diagnóstico · 30 min</div>
+              <div class="meet-desc">Vía Google Meet. Gratuita. Agenda directamente con Daniela Jácome — metodología BOLD.</div>
+              <a href="https://mail.google.com/mail/?view=cm&to=danielajacomerivera@gmail.com&su=Solicito llamada de diagnóstico — Arquitectura Comercial&body=Hola Daniela, terminé el Módulo 0 y me gustaría agendar una llamada de diagnóstico gratuita para mi local. Mi negocio es: [descripción breve]. Cuándo tienes disponibilidad?" target="_blank" class="btn-meet">
+                <span>📅</span> Agendar llamada gratuita
+              </a>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-top:10px">📧 También puedes escribir directamente a <strong style="color:var(--cream)">danielajacomerivera@gmail.com</strong></div>
+        </div>
+      </div>
+
+      <!-- CTA 2: FORMULARIO DATOS -->
+      <div class="cta-card secondary">
+        <div class="cta-inner">
+          <div class="cta-icon">📋</div>
+          <div class="cta-tag">Curso completo</div>
+          <div class="cta-title">Deja tus datos y te contactamos</div>
+          <div class="cta-desc">Recibe información del curso completo, precios y disponibilidad de grupos. Te contactamos en 24 horas.</div>
+
+          <div id="form-wrap">
+            <div class="form-field"><label>Nombre completo</label><input type="text" id="f-name" placeholder="Tu nombre y apellido"></div>
+            <div class="form-field"><label>WhatsApp / Teléfono</label><input type="tel" id="f-phone" placeholder="+593 9X XXX XXXX"></div>
+            <div class="form-field"><label>Correo electrónico</label><input type="email" id="f-email" placeholder="tu@correo.com"></div>
+            <div class="form-field">
+              <label>Tipo de negocio</label>
+              <select id="f-type">
+                <option value="">Selecciona tu tipo de negocio</option>
+                <option>Tienda / retail</option>
+                <option>Cafetería / restaurante</option>
+                <option>Estudio / taller / showroom</option>
+                <option>Salud / bienestar / estética</option>
+                <option>Otro</option>
+              </select>
+            </div>
+            <div class="form-field"><label>¿Cuál es tu mayor reto espacial hoy?</label><textarea id="f-challenge" placeholder="Ej: La gente entra pero no compra / No sé cómo hacer que el local refleje mi marca..."></textarea></div>
+            <button class="btn-form" onclick="submitForm()">Quiero información del curso →</button>
+          </div>
+
+          <div class="form-success" id="form-success">
+            <div class="form-success-icon">✅</div>
+            <div class="form-success-title">¡Recibido!</div>
+            <div class="form-success-sub">Daniela te contactará en las próximas 24 horas. Mientras tanto, síguenos en Instagram para ver contenido de arquitectura comercial aplicada.</div>
+            <a href="https://instagram.com/boldecuador" target="_blank" class="btn-primary-cta" style="margin-top:14px;display:inline-block">📸 @boldecuador</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SOCIAL STRIP -->
+    <div class="social-strip">
+      <div class="social-inner">
+        <div class="social-left">
+          <div class="social-lbl">Conecta con nosotros</div>
+          <div class="social-title">Bold Ecuador</div>
+          <div class="social-sub">Arquitectura comercial · Diseño de experiencias · Espacios que venden</div>
+        </div>
+        <div class="social-links">
+          <a href="https://instagram.com/boldecuador" target="_blank" class="social-btn ig">📸 @boldecuador</a>
+          <a href="mailto:danielajacomerivera@gmail.com" class="social-btn email">✉️ Escribir a Daniela</a>
+        </div>
+      </div>
+    </div>
+  </div><!-- /completion -->
+
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+// ─── NAV ───
+const PAGES = 6;
+const META = [
+  {m:'Módulo 0 · Introducción', t:'El contraste que lo cambia todo'},
+  {m:'Módulo 0 · Los datos', t:'Los números detrás de un espacio que vende'},
+  {m:'Módulo 0 · Coherencia', t:'Lo que el espacio dice sobre tu negocio'},
+  {m:'Módulo 0 · Plantas', t:'Plantas que venden vs. plantas que frustran'},
+  {m:'Módulo 0 · Variables', t:'Cuánto cambia cada decisión de diseño'},
+  {m:'Módulo 0 · Diagnóstico', t:'¿Cómo está tu local hoy?'}
+];
+let cur=0; const doneSet=new Set();
+
+function go(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+  document.getElementById('p'+n).classList.add('active');
+  const ni=document.querySelector('[data-p="'+n+'"]');
+  if(ni) ni.classList.add('active');
+  cur=n;
+  document.getElementById('tb-meta').textContent=META[n].m;
+  document.getElementById('tb-title').textContent=META[n].t;
+  const btn=document.getElementById('btn-next');
+  btn.disabled=false;
+  if(n===PAGES-1){btn.textContent='Ver mi resultado →';}
+  else{btn.textContent='Siguiente →';}
+  window.scrollTo(0,0);
+  if(n===1){setTimeout(()=>{animateBars('chart1');animateStats();},300);}
+  if(n===3){drawFloorPlans('retail');}
+  if(n===4){setTimeout(()=>{animateBars('chart2');drawDonuts();},300);}
+}
+
+function next(){
+  doneSet.add(cur);
+  const ni=document.querySelector('[data-p="'+cur+'"]');
+  if(ni){ni.classList.add('done');const d=ni.querySelector('.nav-dot');if(d)d.textContent='✓';}
+  const pct=Math.round((doneSet.size/PAGES)*100);
+  document.getElementById('pct').textContent=pct+'%';
+  document.getElementById('pfill').style.width=pct+'%';
+  if(cur<PAGES-1){go(cur+1);}
+  else{
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('completion').classList.add('active');
+    document.getElementById('btn-next').disabled=true;
+    document.getElementById('tb-title').textContent='¡Módulo completado!';
+    window.scrollTo(0,0);
+  }
+}
+
+// ─── GALLERY ───
+function showGallery(type, el){
+  document.querySelectorAll('.gallery-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.gtab').forEach(t=>t.classList.remove('active','bad','good'));
+  document.getElementById('gp-'+type).classList.add('active');
+  el.classList.add('active', type==='bad'?'bad':'good');
+}
+
+// ─── FLOOR PLANS ───
+function showFP(type){
+  ['retail','cafe','salon'].forEach(t=>{
+    const el=document.getElementById('fp-'+t);
+    if(el) el.style.display=(t===type)?'grid':'none';
+  });
+  document.querySelectorAll('.fp-btn').forEach((b,i)=>{
+    b.classList.toggle('active',['retail','cafe','salon'][i]===type);
+  });
+  setTimeout(()=>drawFloorPlans(type),50);
+}
+
+function drawFloorPlans(type){
+  if(type==='retail'){drawBadRetail();drawGoodRetail();}
+  else if(type==='cafe'){drawBadCafe();drawGoodCafe();}
+  else{drawBadSalon();drawGoodSalon();}
+}
+
+function initC(id){
+  const c=document.getElementById(id);
+  if(!c)return null;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#0F0F0F';ctx.fillRect(0,0,c.width,c.height);
+  return ctx;
+}
+
+function drawBadRetail(){
+  const ctx=initC('fp-bad-retail');if(!ctx)return;
+  ctx.strokeStyle='#C0392B';ctx.lineWidth=2;ctx.strokeRect(10,10,300,220);
+  // door
+  ctx.strokeStyle='#444';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(120,10);ctx.lineTo(200,10);ctx.stroke();
+  // caja at entrance
+  ctx.fillStyle='rgba(192,57,43,.2)';ctx.strokeStyle='#C0392B';ctx.lineWidth=1;
+  ctx.fillRect(115,15,90,38);ctx.strokeRect(115,15,90,38);
+  ctx.fillStyle='#C0392B';ctx.font='bold 9px DM Sans,sans-serif';ctx.textAlign='center';
+  ctx.fillText('CAJA AQUÍ',160,38);
+  // scattered shelves
+  ctx.fillStyle='rgba(70,70,70,.5)';ctx.strokeStyle='#333';
+  [[18,70,35,90],[18,175,35,70],[275,70,35,90],[275,175,35,70],[110,75,100,28],[110,125,100,28]].forEach(([x,y,w,h])=>{ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h);});
+  // dead zones
+  ctx.fillStyle='rgba(192,57,43,.05)';ctx.fillRect(11,60,90,160);ctx.fillRect(202,60,98,160);
+  // confused path
+  ctx.strokeStyle='rgba(192,57,43,.35)';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(160,58);ctx.lineTo(90,100);ctx.lineTo(230,140);ctx.lineTo(100,190);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(192,57,43,.5)';ctx.font='8px DM Sans,sans-serif';ctx.textAlign='center';
+  ctx.fillText('ZONA MUERTA',58,145);ctx.fillText('ZONA MUERTA',252,145);
+}
+
+function drawGoodRetail(){
+  const ctx=initC('fp-good-retail');if(!ctx)return;
+  ctx.strokeStyle='#3D9E68';ctx.lineWidth=2;ctx.strokeRect(10,10,300,220);
+  ctx.strokeStyle='#444';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(120,10);ctx.lineTo(200,10);ctx.stroke();
+  // caja at back
+  ctx.fillStyle='rgba(61,158,104,.15)';ctx.strokeStyle='#3D9E68';ctx.lineWidth=1;
+  ctx.fillRect(110,190,100,38);ctx.strokeRect(110,190,100,38);
+  ctx.fillStyle='#3D9E68';ctx.font='bold 9px DM Sans,sans-serif';ctx.textAlign='center';ctx.fillText('CAJA',160,212);
+  // impulse zone
+  ctx.fillStyle='rgba(196,120,30,.12)';ctx.strokeStyle='rgba(196,120,30,.3)';
+  ctx.fillRect(18,180,80,50);ctx.strokeRect(18,180,80,50);
+  ctx.fillStyle='#C07830';ctx.font='8px DM Sans,sans-serif';ctx.textAlign='center';ctx.fillText('IMPULSO',58,208);
+  // U shelves
+  ctx.fillStyle='rgba(60,60,60,.55)';ctx.strokeStyle='#444';
+  [[18,25,280,28],[18,25,28,190],[275,25,28,190]].forEach(([x,y,w,h])=>{ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h);});
+  // active area
+  ctx.fillStyle='rgba(61,158,104,.04)';ctx.fillRect(50,58,220,120);
+  // U-path
+  ctx.strokeStyle='rgba(61,158,104,.5)';ctx.lineWidth=1.5;ctx.setLineDash([5,3]);
+  ctx.beginPath();ctx.moveTo(160,55);ctx.lineTo(55,55);ctx.lineTo(55,175);ctx.lineTo(160,175);ctx.lineTo(265,175);ctx.lineTo(265,55);ctx.lineTo(160,55);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(61,158,104,.5)';ctx.font='8px DM Sans,sans-serif';ctx.textAlign='center';ctx.fillText('80–90% ACTIVADO',160,118);
+}
+
+function drawBadCafe(){
+  const ctx=initC('fp-bad-cafe');if(!ctx)return;
+  ctx.strokeStyle='#C0392B';ctx.lineWidth=2;ctx.strokeRect(10,10,300,220);
+  ctx.strokeStyle='#444';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(10,95);ctx.lineTo(10,155);ctx.stroke();
+  // perpendicular counter
+  ctx.fillStyle='rgba(192,57,43,.2)';ctx.strokeStyle='#C0392B';ctx.lineWidth=1;
+  ctx.fillRect(15,15,28,195);ctx.strokeRect(15,15,28,195);
+  ctx.save();ctx.translate(29,108);ctx.rotate(-Math.PI/2);
+  ctx.fillStyle='#C0392B';ctx.font='8px DM Sans,sans-serif';ctx.textAlign='center';ctx.fillText('MOSTRADOR — BLOQUEO',0,4);ctx.restore();
+  // scattered tables
+  [[60,20,44,44],[120,20,44,44],[180,20,44,44],[60,85,44,44],[180,85,44,44],[240,85,44,44],[60,160,44,44],[120,160,44,44],[240,160,44,44]].forEach(([x,y,w,h])=>{
+    ctx.fillStyle='rgba(60,60,60,.45)';ctx.strokeStyle='#2a2a2a';ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h);
+  });
+  ctx.fillStyle='rgba(192,57,43,.4)';ctx.font='8px DM Sans,sans-serif';ctx.textAlign='center';ctx.fillText('SIN ZONA ESPERA · MESAS SIN JERARQUÍA',160,225);
+}
+
+function drawGoodCafe(){
+  const ctx=initC('fp-good-cafe');if(!ctx)return;
+  ctx.strokeStyle='#3D9E68';ctx.lineWidth=2;ctx.strokeRect(10,10,300,220);
+  ctx.strokeStyle='#444';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(10,95);ctx.lineTo(10,155);ctx.stroke();
+  // parallel counter
+  ctx.fillStyle='rgba(61,158,104,.15)';ctx.strokeStyle='#3D9E68';ctx.lineWidth=1;
+  ctx.fillRect(15,10,280,30);ctx.strokeRect(15,10,280,30);
+  ctx.fillStyle='#3D9E68';ctx.font='8px DM Sans,sans-serif';ctx.textAlign='center';ctx.fillText('MOSTRADOR + VITRINA DE PRODUCTOS',155,29);
+  // espera
+  ctx.fillStyle='rgba(196,120,30,.12)';ctx.strokeStyle='rgba(196,120,30,.3)';
+  ctx.fillRect(15,45,75,90);ctx.strokeRect(15,45,75,90);
+  ctx.fillStyle='#C07830';ctx.font='7.5px DM Sans,sans-serif';ctx.textAlign='center';ctx.fillText('ESPERA +',52,80);ctx.fillText('PRODUCTOS',52,92);
+  // organized tables
+  [[108,48,44,44],[170,48,44,44],[232,48,44,44],[108,110,44,44],[170,110,44,44],[232,110,44,44]].forEach(([x,y,w,h])=>{
+    ctx.fillStyle='rgba(60,70,60,.5)';ctx.strokeStyle='#3D5040';ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h);
+  });
+  // barra
+  ctx.fillStyle='rgba(60,60,80,.4)';ctx.strokeStyle='#334';ctx.fillRect(15,165,280,30);ctx.strokeRect(15,165,280,30);
+  ctx.fillStyle='#888';ctx.font='8px DM Sans,sans-serif';ctx.textAlign='center';ctx.fillText('BARRA INDIVIDUAL',155,184);
+  // para llevar
+  ctx.fillStyle='rgba(80,80,120,.3)';ctx.strokeStyle='#445';ctx.fillRect(15,200,120,28);ctx.strokeRect(15,200,120,28);
+  ctx.fillStyle='#8888BB';ctx.font='7.5px DM Sans,sans-serif';ctx.textAlign='center';ctx.fillText('PARA LLEVAR',75,218);
+}
+
+function drawBadSalon(){
+  const ctx=initC('fp-bad-salon');if(!ctx)return;
+  ctx.strokeStyle='#C0392B';ctx.lineWidth=2;ctx.strokeRect(10,10,300,220);
+  ctx.strokeStyle='#444';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(120,10);ctx.lineTo(200,10);ctx.stroke();
+  // recepcion not visible
+  ctx.fillStyle='rgba(192,57,43,.15)';ctx.strokeStyle='#C0392B';ctx.lineWidth=1;
+  ctx.fillRect(235,15,70,45);ctx.strokeRect(235,15,70,45);
+  ctx.fillStyle='#C08080';ctx.font='7.5px DM Sans,sans-serif';ctx.textAlign='center';
+  ctx.fillText('RECEPCIÓN',270,35);ctx.fillText('(no visible)',270,47);
+  // espera mezclada
+  ctx.fillStyle='rgba(60,60,60,.3)';ctx.strokeStyle='#333';ctx.fillRect(18,15,85,65);ctx.strokeRect(18,15,85,65);
+  ctx.fillStyle='#777';ctx.font='7.5px DM Sans,sans-serif';ctx.textAlign='center';ctx.fillText('ESPERA MEZCLADA',60,50);
+  // work areas no privacy
+  ctx.fillStyle='rgba(50,50,70,.35)';ctx.strokeStyle='#334';
+  [[18,92,130,140],[158,92,130,140]].forEach(([x,y,w,h])=>{ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h);});
+  ctx.fillStyle='#666';ctx.font='8px DM Sans,sans-serif';ctx.textAlign='center';
+  ctx.fillText('ZONA SIN',83,165);ctx.fillText('PRIVACIDAD',83,177);ctx.fillText('ZONA SIN',223,165);ctx.fillText('PRIVACIDAD',223,177);
+  ctx.fillStyle='rgba(192,57,43,.3)';ctx.font='8px DM Sans,sans-serif';ctx.textAlign='center';ctx.fillText('SIN ZONA PRODUCTOS',160,228);
+}
+
+function drawGoodSalon(){
+  const ctx=initC('fp-good-salon');if(!ctx)return;
+  ctx.strokeStyle='#3D9E68';ctx.lineWidth=2;ctx.strokeRect(10,10,300,220);
+  ctx.strokeStyle='#444';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(120,10);ctx.lineTo(200,10);ctx.stroke();
+  // recepcion visible center
+  ctx.fillStyle='rgba(61,158,104,.15)';ctx.strokeStyle='#3D9E68';ctx.lineWidth=1;
+  ctx.fillRect(100,12,120,42);ctx.strokeRect(100,12,120,42);
+  ctx.fillStyle='#3D9E68';ctx.font='8px DM Sans,sans-serif';ctx.textAlign='center';ctx.fillText('RECEPCIÓN VISIBLE',160,36);
+  // espera + productos
+  ctx.fillStyle='rgba(196,120,30,.12)';ctx.strokeStyle='rgba(196,120,30,.3)';
+  ctx.fillRect(15,60,88,120);ctx.strokeRect(15,60,88,120);
+  ctx.fillStyle='#C07830';ctx.font='7.5px DM Sans,sans-serif';ctx.textAlign='center';
+  ctx.fillText('ESPERA',57,98);ctx.fillText('+ PRODUCTOS',57,110);
+  // private zones
+  [[116,60,88,120],[218,60,78,120]].forEach(([x,y,w,h])=>{
+    ctx.fillStyle='rgba(50,70,90,.35)';ctx.strokeStyle='#3A5060';ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h);
+  });
+  ctx.fillStyle='#4A7090';ctx.font='7.5px DM Sans,sans-serif';ctx.textAlign='center';
+  ctx.fillText('ZONA 1',160,120);ctx.fillText('PRIVADA',160,132);
+  ctx.fillText('ZONA 2',257,120);ctx.fillText('PRIVADA',257,132);
+  // señaletica
+  ctx.fillStyle='rgba(61,158,104,.06)';ctx.fillRect(15,192,280,36);
+  ctx.fillStyle='rgba(61,158,104,.45)';ctx.font='8px DM Sans,sans-serif';ctx.textAlign='center';
+  ctx.fillText('SEÑALÉTICA CLARA — CLIENTE SIEMPRE ORIENTADO',155,214);
+}
+
+// ─── BAR ANIMATION ───
+function animateBars(cid){
+  const el=document.getElementById(cid);if(!el)return;
+  el.querySelectorAll('.bar-fill').forEach(b=>{
+    const w=b.getAttribute('data-w');
+    setTimeout(()=>{b.style.width=w+'%';},200);
+  });
+}
+
+// ─── STAT COUNTERS ───
+function animateStats(){
+  document.querySelectorAll('.stat-num[data-target]').forEach(el=>{
+    const target=parseInt(el.getAttribute('data-target'));
+    let count=0;const inc=Math.max(1,Math.ceil(target/40));
+    const t=setInterval(()=>{count=Math.min(count+inc,target);el.textContent=count;if(count>=target){clearInterval(t);el.textContent=target;}},28);
+  });
+}
+
+// ─── DONUTS ───
+function drawDonuts(){
+  drawDonut('donut1',[42,22,18,11,7],['#C0392B','#C07030','#8B8B3A','#3D7A60','#3A3A3A']);
+  drawDonut('donut2',[55,18,14,9,4],['#C0392B','#C07030','#8B8B3A','#3D7A60','#3A3A3A']);
+}
+function drawDonut(id,data,colors){
+  const c=document.getElementById(id);if(!c)return;
+  const ctx=c.getContext('2d');const cx=55,cy=55,r=45,inner=28;
+  let start=(-Math.PI/2);ctx.clearRect(0,0,110,110);
+  data.forEach((v,i)=>{
+    const a=(v/100)*Math.PI*2;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,start+a);ctx.closePath();
+    ctx.fillStyle=colors[i];ctx.fill();start+=a;
+  });
+  ctx.beginPath();ctx.arc(cx,cy,inner,0,Math.PI*2);ctx.fillStyle='#161616';ctx.fill();
+}
+
+// ─── INTERACTIONS ───
+function intPick(el, idx, msg){
+  const container=el.closest('.interaction');
+  if(container.querySelector('.sel'))return;
+  el.classList.add('sel');
+  container.querySelectorAll('.int-opt').forEach(o=>{if(o!==el)o.classList.add('dis');});
+  const rev=document.getElementById('ir'+idx);
+  if(rev){rev.textContent=msg;rev.classList.add('show');}
+}
+
+// ─── QUIZ PONDERADO ───
+let scores=[];
+let answered=[false,false,false];
+
+function qa(el, oid, letter, fid, pts){
+  if(answered[parseInt(oid.replace('opts',''))-1])return;
+  answered[parseInt(oid.replace('opts',''))-1]=true;
+  scores.push(pts);
+  document.getElementById(oid).querySelectorAll('.opt').forEach(o=>{
+    o.classList.add('disabled');
+    if(o===el) o.classList.add(pts>=2?'correct':'wrong');
+  });
+  const fb=document.getElementById(fid);
+  fb.classList.add('show');
+  const msgs={
+    fb1:{3:'✅ Tu local genera una primera impresión positiva. El siguiente paso es verificar que se mantenga coherente en todo el recorrido.',2:'⚡ Buena base, pero hay señales contradictorias que el cliente capta aunque no las verbalice.',1:'⚠️ La confusión en la entrada es el problema más común y también el más solucionable. Requiere criterio, no dinero.',0:'🚨 La incomodidad o indiferencia son síntomas claros de incoherencia espacial. Esto afecta directamente tus ventas.'},
+    fb2:{3:'✅ Excelente. La coherencia precio-espacio es el factor que más influye en si el cliente acepta o rechaza tu precio.',2:'⚡ Las incoherencias puntuales generan dudas en el cliente antes de la compra. Identificarlas es el primer paso.',1:'⚠️ Cuando el espacio no respalda el precio, el cliente pide descuento aunque el precio sea correcto.',0:'🚨 Comenzar desde cero con criterio es más efectivo que intentar parchar un espacio sin diagnóstico claro.'},
+    fb3:{3:'✅ La circulación diseñada puede aumentar en 45% la exposición al catálogo. Eso ya lo tienes — el siguiente paso es optimizarlo.',2:'⚡ Tener idea es un buen punto de partida. Formalizar la circulación con criterio puede mejorar significativamente tu conversión.',1:'⚠️ "Donde cupieron" es la causa más frecuente de zonas muertas. Reorganizar sin obra puede transformar el resultado.',0:'🚨 No saber el recorrido del cliente en tu propio local significa que no puedes controlarlo. Ese conocimiento es el primer paso.'}
+  };
+  const pts_map={3:msgs[fid][3],2:msgs[fid][2],1:msgs[fid][1],0:msgs[fid][0]};
+  fb.classList.add(pts>=2?'ok':'fail');
+  fb.textContent=pts_map[pts]||'';
+  if(scores.length===3) showResult();
+}
+
+function showResult(){
+  const total=scores.reduce((a,b)=>a+b,0);
+  const rb=document.getElementById('result-block');
+  rb.classList.add('show');
+  let html='';
+  if(total<=3){
+    html=`<div class="result-hero emergency">
+      <div class="result-icon">🚨</div>
+      <div class="result-tag">Diagnóstico · Tu local necesita intervención</div>
+      <div class="result-title">Tu local está en emergencia comercial</div>
+      <div class="result-desc">Tu puntaje (${total}/9) indica que el espacio está trabajando <strong>en contra</strong> de tus ventas. La incoherencia espacial, la falta de circulación diseñada y los estímulos incorrectos generan una experiencia que aleja al cliente antes de que llegue al producto. La buena noticia: esto tiene solución — pero requiere metodología y ayuda profesional.</div>
+    </div>
+    <div class="result-cta-area">
+      <div class="result-cta-label">🔥 Tu siguiente paso</div>
+      <p style="font-size:13.5px;color:#aaa;line-height:1.7;margin-bottom:18px">Tu local necesita un diagnóstico profesional con la <strong>metodología BOLD</strong>: un proceso estructurado para identificar qué está fallando, en qué orden intervenirlo y cómo maximizar el impacto con el presupuesto disponible. No es una remodelación — es una estrategia.</p>
+      <div class="result-actions">
+        <a href="https://mail.google.com/mail/?view=cm&to=danielajacomerivera@gmail.com&su=Mi local necesita diagnóstico urgente — metodología BOLD&body=Hola Daniela, completé el módulo 0 y mi resultado indica que mi local está en emergencia comercial. Me gustaría agendar una llamada gratuita para discutir el diagnóstico con metodología BOLD. Mi negocio es: [descripción]." target="_blank" class="btn-primary-cta">📞 Agendar diagnóstico gratuito</a>
+        <a href="https://instagram.com/boldecuador" target="_blank" class="btn-secondary-cta">📸 Ver casos reales en @boldecuador</a>
+      </div>
+    </div>`;
+  } else if(total<=6){
+    html=`<div class="result-hero course">
+      <div class="result-icon">📚</div>
+      <div class="result-tag">Diagnóstico · Tienes base, te falta metodología</div>
+      <div class="result-title">Tu local tiene potencial — y este curso lo activa</div>
+      <div class="result-desc">Tu puntaje (${total}/9) muestra que tienes intuición sobre el espacio, pero hay incoherencias y oportunidades que no estás aprovechando. El curso completo de Arquitectura Comercial te da la metodología estructurada para tomar cada decisión de diseño con criterio — y transformar esas incoherencias en ventajas competitivas reales.</div>
+    </div>
+    <div class="result-cta-area">
+      <div class="result-cta-label">🎯 Tu siguiente paso</div>
+      <p style="font-size:13.5px;color:#aaa;line-height:1.7;margin-bottom:18px">El <strong>curso completo de Arquitectura Comercial</strong> cubre los 5 módulos: diagnóstico de tu local, traducción de identidad al espacio, criterios de iluminación y materiales, diseño de la experiencia del cliente y tu plan de acción de 90 días.</p>
+      <div class="result-actions">
+        <a href="https://mail.google.com/mail/?view=cm&to=danielajacomerivera@gmail.com&su=Quiero información del curso completo de Arquitectura Comercial&body=Hola Daniela, completé el módulo 0 y mi resultado indica que necesito el curso completo. Me gustaría recibir información de precios y disponibilidad. Mi negocio es: [descripción]." target="_blank" class="btn-primary-cta">📋 Quiero información del curso</a>
+        <a href="https://instagram.com/boldecuador" target="_blank" class="btn-secondary-cta">📸 @boldecuador</a>
+      </div>
+    </div>`;
+  } else {
+    html=`<div class="result-hero small">
+      <div class="result-icon">✨</div>
+      <div class="result-tag">Diagnóstico · Buen estado base</div>
+      <div class="result-title">Tu local está bien — pero "bien" no es suficiente para destacar</div>
+      <div class="result-desc">Tu puntaje (${total}/9) indica que ya tienes criterio espacial básico y coherencia en la mayoría de tus decisiones. Tu oportunidad está en los detalles: los cambios de alto impacto y bajo costo que transforman un espacio "funcional" en uno verdaderamente memorable. Con pocos ajustes estratégicos, puedes aumentar significativamente la conversión y el ticket promedio.</div>
+    </div>
+    <div class="result-cta-area">
+      <div class="result-cta-label">⚡ Tu siguiente paso</div>
+      <p style="font-size:13.5px;color:#aaa;line-height:1.7;margin-bottom:18px">Una <strong>consultoría de ajuste fino</strong> con la metodología BOLD puede identificar exactamente qué cambios de bajo costo van a producir el mayor impacto en tu negocio específico. No es una transformación completa — es precisión quirúrgica.</p>
+      <div class="result-actions">
+        <a href="https://mail.google.com/mail/?view=cm&to=danielajacomerivera@gmail.com&su=Consultoría de ajuste fino — Arquitectura Comercial BOLD&body=Hola Daniela, completé el módulo 0 con buen puntaje y me gustaría una consultoría de ajuste fino para identificar los cambios de mayor impacto en mi local. Mi negocio es: [descripción]." target="_blank" class="btn-primary-cta">📞 Consultoría de ajuste fino</a>
+        <a href="https://instagram.com/boldecuador" target="_blank" class="btn-secondary-cta">📸 @boldecuador</a>
+      </div>
+    </div>`;
+  }
+  rb.innerHTML=html;
+  rb.scrollIntoView({behavior:'smooth',block:'center'});
+  // unlock next button after result
+  const nb=document.getElementById('btn-next');nb.disabled=false;nb.textContent='Ver pantalla final →';
+}
+
+// ─── FORM ───
+function submitForm(){
+  const name=document.getElementById('f-name').value.trim();
+  const email=document.getElementById('f-email').value.trim();
+  if(!name||!email){alert('Por favor completa al menos tu nombre y correo.');return;}
+  const body=`Nuevo lead desde Módulo 0:\n\nNombre: ${name}\nTeléfono: ${document.getElementById('f-phone').value}\nEmail: ${email}\nNegocio: ${document.getElementById('f-type').value}\nReto: ${document.getElementById('f-challenge').value}`;
+  const mailto=`mailto:danielajacomerivera@gmail.com?subject=Nuevo lead Arquitectura Comercial — ${encodeURIComponent(name)}&body=${encodeURIComponent(body)}`;
+  window.open(mailto);
+  document.getElementById('form-wrap').style.display='none';
+  document.getElementById('form-success').classList.add('show');
+}
+
+// ─── INIT ───
+window.addEventListener('load',()=>{
+  const obs=new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        if(e.target.id==='chart1')animateBars('chart1');
+        if(e.target.id==='chart2')animateBars('chart2');
+      }
+    });
+  },{threshold:.3});
+  ['chart1','chart2'].forEach(id=>{const el=document.getElementById(id);if(el)obs.observe(el);});
+});
+</script>
+</body>
+</html>
